@@ -14,4 +14,9 @@ echo "Using cuDNN from: $CUDNN_PATH"
 echo "=============================================="
 
 # Run the batch transcription
+# Usage: ./batch_transcribe.sh <directory> [model_size] [language]
+# Examples:
+#   ./batch_transcribe.sh "/mnt/z/TV Shows/Season 1"
+#   ./batch_transcribe.sh "/mnt/z/TV Shows/Season 1" large
+#   ./batch_transcribe.sh "/mnt/z/TV Shows/Season 1" large en
 python batch_srt.py "$@"

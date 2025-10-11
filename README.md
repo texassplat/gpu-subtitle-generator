@@ -7,9 +7,11 @@ Generate accurate `.eng.srt` subtitle files from video content using CUDA-accele
 ## ✨ Features
 
 - **🎯 GPU Acceleration**: Uses NVIDIA CUDA with cuDNN for fast transcription
-- **📁 Batch Processing**: Process entire directories of videos automatically  
+- **📁 Batch Processing**: Process entire directories of videos automatically
 - **🔍 Smart Skip**: Automatically skips files that already have subtitles
 - **🎬 Multi-Format**: Supports all common video formats (MKV, MP4, AVI, etc.)
+- **🌍 Multi-Language**: Force specific language or auto-detect from audio
+- **🎵 Multi-Audio Support**: Handle videos with multiple audio tracks
 - **⚡ Optimized**: Uses VAD (Voice Activity Detection) to skip silence
 - **🎛️ Flexible Models**: Choose from 5 Whisper model sizes for speed vs. accuracy
 - **🔄 Resume Support**: Restart interrupted batch jobs without losing progress
@@ -67,20 +69,29 @@ GPU: NVIDIA GeForce RTX 4070 Ti SUPER
 
 ### Single Video File
 ```bash
-# Process one video file
+# Process one video file (auto-detect language)
 ./transcribe.sh "/path/to/video.mkv"
 
-# Or with specific model size
+# With specific model size
 ./transcribe.sh "/path/to/video.mp4" medium
+
+# Force English transcription (perfect for multi-audio MKVs)
+./transcribe.sh "/path/to/video.mkv" large en
+
+# Force French transcription
+./transcribe.sh "/path/to/video.mkv" medium fr
 ```
 
 ### Batch Process Directory
 ```bash
-# Process all videos in a directory
+# Process all videos in a directory (auto-detect language)
 ./batch_transcribe.sh "/path/to/tv/show/season"
 
-# With specific model (tiny, base, small, medium, large)  
+# With specific model (tiny, base, small, medium, large)
 ./batch_transcribe.sh "/path/to/movies" large
+
+# Force English for entire directory (great for multi-language content)
+./batch_transcribe.sh "/path/to/tv/show/season" large en
 ```
 
 ### Direct MP3 Processing (Fastest)
@@ -88,6 +99,37 @@ GPU: NVIDIA GeForce RTX 4070 Ti SUPER
 # If you already have extracted audio
 ./transcribe_audio.sh "audio.mp3"
 ```
+
+### Language Options
+
+The scripts support language specification as the third parameter:
+
+```bash
+# Syntax: ./transcribe.sh <video_path> [model_size] [language]
+
+# Common language codes:
+en  # English
+fr  # French
+es  # Spanish
+de  # German
+it  # Italian
+pt  # Portuguese
+ja  # Japanese
+zh  # Chinese
+ru  # Russian
+# ... and many more!
+
+# Auto-detect (default if not specified)
+./transcribe.sh "video.mkv" large
+
+# Force specific language
+./transcribe.sh "video.mkv" large en
+```
+
+**When to use language forcing:**
+- 🎬 **Multi-audio MKVs**: Videos with multiple audio tracks (e.g., French + English)
+- 🌍 **Ensure accuracy**: Force the correct language when auto-detection might fail
+- 📺 **Batch consistency**: Keep all transcriptions in the same language
 
 ## 🎛️ Model Sizes & Performance
 
@@ -114,16 +156,39 @@ GPU: NVIDIA GeForce RTX 4070 Ti SUPER
 # etc...
 ```
 
+### Multi-Language Content (MKV with French/English Audio)
+```bash
+# Force English transcription for all episodes
+./batch_transcribe.sh "/media/tv/Call the Midwife/Season 6" large en
+
+# This ensures English subtitles even if the default audio track is French
+```
+
 ### Movie Collection
 ```bash
 # High-quality processing for movies
 ./batch_transcribe.sh "/media/movies" large
+
+# Force English for international releases
+./batch_transcribe.sh "/media/movies" large en
 ```
 
 ### Quick Testing
 ```bash
 # Fast processing for testing
 ./transcribe.sh "/path/to/test.mp4" tiny
+
+# Test specific language
+./transcribe.sh "/path/to/test.mp4" tiny en
+```
+
+### Single Foreign Language File
+```bash
+# Spanish content
+./transcribe.sh "/path/to/spanish-movie.mkv" large es
+
+# French content
+./transcribe.sh "/path/to/french-film.mkv" medium fr
 ```
 
 ## 🔧 Configuration

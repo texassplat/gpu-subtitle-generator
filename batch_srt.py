@@ -75,20 +75,20 @@ def convert_seconds_to_srt_time_format(seconds):
     milliseconds = int((seconds % 1) * 1000)
     return f"{hours:02d}:{minutes:02d}:{seconds_int:02d},{milliseconds:03d}"
 
-def process_single_video(video_path, model, device, compute_type):
+def process_single_video(video_path, model, device, compute_type, language=None):
     """Process a single video file to generate subtitles."""
-    
+
     # Check if .eng.srt already exists
     srt_path = os.path.splitext(video_path)[0] + ".eng.srt"
     if os.path.exists(srt_path):
         print(f"  ✓ Skipping (subtitles exist): {os.path.basename(srt_path)}")
         return True
-    
+
     print(f"\n  Processing: {os.path.basename(video_path)}")
-    
+
     # 1. Extract audio from video
     audio_path = os.path.splitext(video_path)[0] + ".mp3"
-    
+
     # Check if MP3 already exists (from previous interrupted run)
     if not os.path.exists(audio_path):
         print("    Extracting audio...")
@@ -101,15 +101,16 @@ def process_single_video(video_path, model, device, compute_type):
             return False
     else:
         print(f"    ✓ Using existing audio: {os.path.basename(audio_path)}")
-    
+
     # 2. Transcribe the audio
     print("    Transcribing audio...")
     try:
         segments, info = model.transcribe(
-            audio_path, 
-            beam_size=5, 
-            vad_filter=True, 
-            vad_parameters=dict(min_silence_duration_ms=500)
+            audio_path,
+            beam_size=5,
+            vad_filter=True,
+            vad_parameters=dict(min_silence_duration_ms=500),
+            language=language
         )
         
         # Convert segments to list
@@ -144,14 +145,14 @@ def process_single_video(video_path, model, device, compute_type):
         print(f"    ✗ Error during transcription: {e}")
         return False
 
-def process_directory(directory_path, model_size="large"):
+def process_directory(directory_path, model_size="large", language=None):
     """Process all video files in a directory."""
-    
+
     # Validate directory
     if not os.path.exists(directory_path):
         print(f"Error: Directory not found: {directory_path}")
         return
-    
+
     if not os.path.isdir(directory_path):
         print(f"Error: Path is not a directory: {directory_path}")
         return
@@ -219,8 +220,8 @@ def process_directory(directory_path, model_size="large"):
     
     for i, video_path in enumerate(files_to_process, 1):
         print(f"\n[{i}/{len(files_to_process)}] {os.path.basename(video_path)}")
-        
-        if process_single_video(video_path, model, device, compute_type):
+
+        if process_single_video(video_path, model, device, compute_type, language):
             successful += 1
         else:
             failed += 1
@@ -234,19 +235,26 @@ def process_directory(directory_path, model_size="large"):
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        print("Usage: python batch_srt.py <directory_path> [model_size]")
+        print("Usage: python batch_srt.py <directory_path> [model_size] [language]")
         print("\nModel sizes: tiny, base, small, medium, large (default)")
-        print("\nExample:")
+        print("Language: en, fr, es, etc. (default: auto-detect)")
+        print("\nExamples:")
         print('  python batch_srt.py "/mnt/z/TV Shows/Call the Midwife/Season 3"')
         print('  python batch_srt.py "/mnt/z/TV Shows/Call the Midwife/Season 3" large')
+        print('  python batch_srt.py "/mnt/z/TV Shows/Call the Midwife/Season 3" large en')
         sys.exit(1)
-    
+
     directory_path = sys.argv[1]
     model_size = sys.argv[2] if len(sys.argv) > 2 else "large"
-    
+    language = sys.argv[3] if len(sys.argv) > 3 else None
+
     print(f"Batch Subtitle Generator")
     print(f"Directory: {directory_path}")
     print(f"Model: {model_size}")
+    if language:
+        print(f"Language: {language} (forced)")
+    else:
+        print(f"Language: auto-detect")
     print("-" * 60)
-    
-    process_directory(directory_path, model_size)
+
+    process_directory(directory_path, model_size, language)

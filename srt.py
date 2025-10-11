@@ -75,10 +75,10 @@ def convert_seconds_to_srt_time_format(seconds):
     milliseconds = int((seconds % 1) * 1000)
     return f"{hours:02d}:{minutes:02d}:{seconds_int:02d},{milliseconds:03d}"
 
-def generate_srt_from_video(video_path, model_size="medium"):
+def generate_srt_from_video(video_path, model_size="medium", language=None):
     """
     Main function: Transcribes a video file and generates an SRT subtitle file.
-    
+
     Process:
     1. Validates the input video file
     2. Detects GPU/CPU and configures Whisper model accordingly
@@ -92,10 +92,11 @@ def generate_srt_from_video(video_path, model_size="medium"):
         video_path (str): Full path to the input video file
         model_size (str): Whisper model size - "tiny", "base", "small", "medium", "large"
                          Larger models = better accuracy but slower processing
-                         
+        language (str): Language code (e.g., "en", "fr", "es") or None for auto-detection
+
     Returns:
         None: Creates .eng.srt file as side effect
-        
+
     Performance Notes:
         - GPU acceleration provides 10-30x speedup over CPU
         - VAD filtering skips silent portions for faster processing
@@ -138,8 +139,12 @@ def generate_srt_from_video(video_path, model_size="medium"):
     # 4. Transcribe the audio
     print("Transcribing audio to text. This might take a while for long videos.")
     print(f"Using model: {model_size} on {device.upper()}")
+    if language:
+        print(f"Language: {language} (forced)")
+    else:
+        print("Language: auto-detect")
     # Add VAD filter to speed up transcription by skipping silence
-    segments, info = model.transcribe(audio_path, beam_size=5, vad_filter=True, vad_parameters=dict(min_silence_duration_ms=500))
+    segments, info = model.transcribe(audio_path, beam_size=5, vad_filter=True, vad_parameters=dict(min_silence_duration_ms=500), language=language)
 
     # 5. Generate the SRT file
     srt_path = os.path.splitext(video_path)[0] + ".eng.srt"
@@ -178,9 +183,15 @@ def generate_srt_from_video(video_path, model_size="medium"):
 if __name__ == "__main__":
     # Check for the required command-line argument
     if len(sys.argv) < 2:
-        print("Usage: python srt.py <path_to_video_file>")
+        print("Usage: python srt.py <path_to_video_file> [model_size] [language]")
+        print("  model_size: tiny, base, small, medium, large (default: medium)")
+        print("  language: en, fr, es, etc. (default: auto-detect)")
+        print("Example: python srt.py video.mkv large en")
         sys.exit(1)
 
     video_file_path = sys.argv[1]
-    generate_srt_from_video(video_file_path)
+    model_size = sys.argv[2] if len(sys.argv) > 2 else "medium"
+    language = sys.argv[3] if len(sys.argv) > 3 else None
+
+    generate_srt_from_video(video_file_path, model_size, language)
 
