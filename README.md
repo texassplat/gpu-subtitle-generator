@@ -75,11 +75,12 @@ GPU: NVIDIA GeForce RTX 4070 Ti SUPER
 # With specific model size
 ./transcribe.sh "/path/to/video.mp4" medium
 
-# Force English transcription (perfect for multi-audio MKVs)
+# Force English transcription (auto-selects English audio track)
 ./transcribe.sh "/path/to/video.mkv" large en
 
-# Force French transcription
-./transcribe.sh "/path/to/video.mkv" medium fr
+# Force specific audio track by index
+./transcribe.sh "/path/to/video.mkv" large en 1        # Use track 1, transcribe as English
+./transcribe.sh "/path/to/video.mkv" medium fr 0       # Use track 0, transcribe as French
 ```
 
 ### Batch Process Directory
@@ -90,8 +91,11 @@ GPU: NVIDIA GeForce RTX 4070 Ti SUPER
 # With specific model (tiny, base, small, medium, large)
 ./batch_transcribe.sh "/path/to/movies" large
 
-# Force English for entire directory (great for multi-language content)
+# Force English for entire directory (auto-selects English audio track for each file)
 ./batch_transcribe.sh "/path/to/tv/show/season" large en
+
+# Force specific audio track for all files (useful if track layout is consistent)
+./batch_transcribe.sh "/path/to/tv/show/season" large en 1      # Use track 1 for all files
 ```
 
 ### Direct MP3 Processing (Fastest)
@@ -100,12 +104,12 @@ GPU: NVIDIA GeForce RTX 4070 Ti SUPER
 ./transcribe_audio.sh "audio.mp3"
 ```
 
-### Language Options
+### Language & Audio Track Options
 
-The scripts support language specification as the third parameter:
+The scripts support language and audio track specification:
 
 ```bash
-# Syntax: ./transcribe.sh <video_path> [model_size] [language]
+# Syntax: ./transcribe.sh <video_path> [model_size] [language] [audio_track]
 
 # Common language codes:
 en  # English
@@ -119,17 +123,26 @@ zh  # Chinese
 ru  # Russian
 # ... and many more!
 
-# Auto-detect (default if not specified)
+# Auto-detect language and use default audio track
 ./transcribe.sh "video.mkv" large
 
-# Force specific language
+# Force specific language (auto-selects matching audio track)
 ./transcribe.sh "video.mkv" large en
+
+# Force specific audio track by index (0, 1, 2...)
+./transcribe.sh "video.mkv" large en 1
 ```
 
 **When to use language forcing:**
 - 🎬 **Multi-audio MKVs**: Videos with multiple audio tracks (e.g., French + English)
 - 🌍 **Ensure accuracy**: Force the correct language when auto-detection might fail
 - 📺 **Batch consistency**: Keep all transcriptions in the same language
+
+**When to use audio track selection:**
+- 🎯 **Auto-selection**: Specify language (e.g., `en`) to automatically select the English audio track
+- 🔢 **Manual selection**: Specify track index (e.g., `1`) when you know which track to use
+- 📊 **View tracks**: The script displays all available audio tracks before processing
+- 🎭 **Mixed content**: Different files may have different track layouts (auto-selection handles this)
 
 ## 🎛️ Model Sizes & Performance
 
@@ -158,10 +171,14 @@ ru  # Russian
 
 ### Multi-Language Content (MKV with French/English Audio)
 ```bash
-# Force English transcription for all episodes
+# Auto-select English audio track for all episodes
 ./batch_transcribe.sh "/media/tv/Call the Midwife/Season 6" large en
 
-# This ensures English subtitles even if the default audio track is French
+# This automatically finds and uses the English audio track from each file
+# The script displays available tracks for each video and auto-selects the English one
+
+# If all files have the same track layout, you can force a specific track:
+./batch_transcribe.sh "/media/tv/Call the Midwife/Season 6" large en 1    # Always use track 1
 ```
 
 ### Movie Collection
@@ -190,6 +207,40 @@ ru  # Russian
 # French content
 ./transcribe.sh "/path/to/french-film.mkv" medium fr
 ```
+
+### Working with Multi-Audio Files
+
+When processing videos with multiple audio tracks, the script provides powerful track selection:
+
+```bash
+# SCENARIO 1: Auto-select by language (recommended)
+# The script will list all audio tracks and automatically select the one matching your language
+./transcribe.sh "movie.mkv" large en
+# Output shows:
+#   Available audio tracks (2):
+#     Track 0: fr (French) [aac]
+#     Track 1: en (English) [aac]
+#   Auto-selected track 1: en (matches language: en)
+
+# SCENARIO 2: Manual track selection
+# If you know the exact track index, you can force it
+./transcribe.sh "movie.mkv" large en 1
+
+# SCENARIO 3: Batch processing with auto-selection
+# Perfect when track layouts vary between files
+./batch_transcribe.sh "/media/tv/Season 1" large en
+# Each file's tracks are detected and the English track is automatically selected
+
+# SCENARIO 4: Batch processing with forced track
+# When all files have identical track layouts
+./batch_transcribe.sh "/media/tv/Season 1" large en 1
+```
+
+**How Audio Track Selection Works:**
+1. **Language specified, no track**: Script lists all tracks and auto-selects the one matching the language
+2. **Track index specified**: Script uses exactly that track (0, 1, 2, etc.)
+3. **Neither specified**: Uses the default/first audio track
+4. **Track not found**: Falls back to default track with a warning
 
 ## 🔧 Configuration
 

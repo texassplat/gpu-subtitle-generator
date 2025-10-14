@@ -14,9 +14,10 @@ echo "Using cuDNN from: $CUDNN_PATH"
 echo "=============================================="
 
 # Run the batch transcription
-# Usage: ./batch_transcribe.sh <directory> [model_size] [language]
+# Usage: ./batch_transcribe.sh <directory> [model_size] [language] [audio_track]
 # Examples:
 #   ./batch_transcribe.sh "/mnt/z/TV Shows/Season 1"
 #   ./batch_transcribe.sh "/mnt/z/TV Shows/Season 1" large
-#   ./batch_transcribe.sh "/mnt/z/TV Shows/Season 1" large en
+#   ./batch_transcribe.sh "/mnt/z/TV Shows/Season 1" large en       # Auto-select English track
+#   ./batch_transcribe.sh "/mnt/z/TV Shows/Season 1" large en 1     # Force track 1 for all files
 python batch_srt.py "$@"
